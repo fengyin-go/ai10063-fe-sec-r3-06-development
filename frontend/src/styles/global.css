@@ -251,3 +251,32 @@ h2 {
     max-height: 90dvh;
   }
 }
+
+/* 风险选区复核 */
+.review-detail .source-panel { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; margin: 14px 0; }
+.review-detail .source-panel h3 { margin: 0 0 8px; font-size: 16px; }
+.review-detail .source-meta { color: var(--muted); font-size: 12px; }
+.review-detail .source-text { white-space: pre-wrap; overflow-wrap: anywhere; font: 14px/1.8 "IBM Plex Mono", monospace; background: #fafbfc; padding: 10px 12px; border-radius: 8px; }
+.inline-notice { color: #1d6b52; font-size: 13px; }
+.span-list { display: grid; gap: 12px; }
+.span-card { background: #fff; border: 1px solid var(--border); border-left: 4px solid #708c70; border-radius: 10px; padding: 12px 14px; }
+.span-card[data-status="已确认"] { border-left-color: #22a06b; }
+.span-card[data-status="已驳回"] { border-left-color: #b42318; }
+.span-card[data-status="待重新定位"] { border-left-color: #bc7223; }
+.span-head { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.span-status { font-size: 12px; padding: 1px 8px; border-radius: 999px; background: #eef2ef; }
+.span-status[data-status="已确认"] { background: #e2f3ea; color: #146c46; }
+.span-status[data-status="已驳回"] { background: #fbe9e7; color: #922b21; }
+.span-status[data-status="待重新定位"] { background: #fdf0dd; color: #8a5a12; }
+.span-range { color: var(--muted); font: 12px "IBM Plex Mono", monospace; }
+.span-context, .span-quote { overflow-wrap: anywhere; font-size: 13px; }
+.span-context mark { background: #ffe08a; padding: 0 2px; }
+.span-missing { color: #922b21; font-size: 13px; }
+.stale-note { color: #8a5a12; font-size: 12px; }
+.span-remark { color: var(--muted); font-size: 12px; }
+.span-actions { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0; }
+.relocate-form { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; border-top: 1px dashed var(--border); padding-top: 10px; }
+.relocate-form label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); }
+.relocate-form input { width: 120px; font: inherit; border: 1px solid #9eafa4; border-radius: 6px; padding: 6px 8px; }
+.trace-list { margin: 0; padding-left: 18px; font-size: 12px; color: var(--muted); }
+.trace-list code { overflow-wrap: anywhere; }

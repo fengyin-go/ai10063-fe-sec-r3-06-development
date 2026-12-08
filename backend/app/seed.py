@@ -4,6 +4,56 @@ from __future__ import annotations
 from typing import Any
 
 
+def _assign_segments(source: str, segments: list[tuple[int, int]],
+                     statuses: list[str] | None = None) -> list[dict[str, Any]]:
+    """把示例原文里的短语按 [start, end) 偏移建成高亮选区（同文多处各成一处）。"""
+    built = []
+    statuses = statuses or []
+    for index, (start, end) in enumerate(segments):
+        built.append({
+            "id": index + 1,
+            "start": start,
+            "end": end,
+            "source": source,
+            "text": source[start:end],
+            "quote": source[start:end],
+            "status": statuses[index] if index < len(statuses) else "待复核",
+            "version": 1,
+            "reviewer": "",
+            "comment": "",
+            "history": [],
+        })
+    return built
+
+
+def _risk_with_selections(record: dict[str, Any], source: str, quotes: list[str],
+                         origin: str, actor: str) -> dict[str, Any]:
+    """给风险记录附上原文快照与选区块，供「查看复核」入口直接演示。"""
+    spans: list[tuple[int, int]] = []
+    for quote in quotes:
+        start = source.find(quote)
+        while start != -1:
+            spans.append((start, start + len(quote)))
+            start = source.find(quote, start + 1)
+    spans.sort()
+    record = dict(record)
+    record["原文"] = source
+    record["原文版本"] = 1
+    record["原文来源"] = origin
+    record["原文登记人"] = actor
+    record["原文溯源"] = []
+    record["segments"] = _assign_segments(source, spans)
+    record["选区"] = "；".join(
+        f"#{index + 1} [{start},{end}) {source[start:end]}"
+        for index, (start, end) in enumerate(spans)
+    )
+    record["待核原件"] = ""
+    record["status"] = "待确认"
+    record["pending"] = bool(record["segments"])
+    record["abnormal"] = False
+    return record
+
+
 def _rows(items: list[dict]) -> list[dict[str, Any]]:
     for i, item in enumerate(items):
         item.setdefault("id", i + 1)
@@ -46,6 +96,16 @@ SEED_ROWS: dict[str, list[dict[str, Any]]] = {
         {"风险类别": "逾期利息过高", "标注依据": "逾期支付每日千分之一",
          "涉及条款": "CONT-0003第4条付款", "登记编号": "RISK-0003", "负责人": "王五",
          "生效版本": "V1.0", "附注": "违约条款需调整"},
+        _risk_with_selections(
+            {"风险类别": "定金条款重复约定", "标注依据": "同一行出现两处「定金」约定",
+             "涉及条款": "CONT-0003第4条付款", "登记编号": "RISK-0004", "负责人": "甲",
+             "生效版本": "V1.0", "附注": "含尖括号与实体文字，两处同文短语"},
+            "甲方应在三日内支付定金，乙方应在三日内支付定金。<b>备注</b> &amp; "
+            "其余定金约定按本条第3款执行。",
+            ["定金"],
+            "登记",
+            "甲",
+        ),
     ]),
     "review_log": _rows([
         {"审查编号": "REVI-2026-001", "审查人员": "张三", "审查日期": "2026-11-01",

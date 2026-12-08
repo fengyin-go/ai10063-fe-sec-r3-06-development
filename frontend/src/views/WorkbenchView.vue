@@ -50,6 +50,12 @@
           <td v-for="column in meta.fields" :key="column">{{ row[column] ?? '—' }}</td>
           <td>{{ row.status }}</td>
           <td class="row-actions">
+            <RouterLink
+              v-if="meta.key === 'risk_label'"
+              class="link"
+              :to="`/risk_label/${row.id}`"
+              :data-testid="`review-${row.id}`"
+            >查看复核</RouterLink>
             <button
               v-for="action in meta.actions"
               :key="action"

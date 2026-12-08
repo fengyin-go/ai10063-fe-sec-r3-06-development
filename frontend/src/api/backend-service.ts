@@ -129,6 +129,105 @@ export async function compareContracts(
 }
 
 /** 查询AI模型状态 */
+// ---------------------------------------------------------------------------
+// 风险选区 API
+// ---------------------------------------------------------------------------
+
+export type SelectionSpan = {
+  id: number
+  start: number
+  end: number
+  text: string
+  quote?: string
+  status: string
+  version: number
+  reviewer?: string
+  comment?: string
+  history?: Record<string, unknown>[]
+  obsolete?: {
+    source: string
+    version: number
+    start: number
+    end: number
+    text: string
+    status: string
+  } | null
+  resolved: {
+    start: number
+    end: number
+    text: string
+    before: string
+    after: string
+  } | null
+}
+
+export type SelectionDetail = {
+  id: number
+  '原文版本': number
+  '原文': string
+  '原文来源': string
+  '原文登记人': string
+  '原文溯源': Record<string, unknown>[]
+  '待核原件': string
+  selections: SelectionSpan[]
+}
+
+/** 登记或更正风险记录的原文快照（可同时给出高亮选区）。 */
+export async function attachRiskSource(
+  id: number,
+  source: string,
+  options: {
+    origin?: string
+    actor?: string
+    segments?: { quote?: string; start?: number; end?: number }[]
+  } = {},
+): Promise<{ ok: boolean; message?: string; entry?: EntryRow }> {
+  const response = await request(`/api/risk_label/${id}/source`, {
+    method: 'POST',
+    body: JSON.stringify({
+      source,
+      origin: options.origin ?? '原文更正',
+      actor: options.actor ?? '',
+      segments: options.segments ?? [],
+    }),
+  })
+  const body = await response.json()
+  if (!response.ok) throw new Error(body.message ?? '原文登记失败')
+  return body
+}
+
+/** 读取风险记录的原文、选区定位与更正历史。 */
+export async function getRiskSelections(id: number): Promise<SelectionDetail> {
+  const response = await request(`/api/risk_label/${id}/selections`)
+  if (!response.ok) throw new Error('原文与选区读取失败')
+  return await response.json()
+}
+
+/** 按选区受理：confirm / dismiss / hold / relocate。 */
+export async function runSelectionAction(
+  id: number,
+  segmentId: number,
+  action: string,
+  options: {
+    reviewer?: string
+    comment?: string
+    relocation?: { start?: number; end?: number }
+    segmentVersion?: number
+  } = {},
+): Promise<{ ok: boolean; message: string; entry?: EntryRow }> {
+  const response = await request(`/api/risk_label/${id}/selections/${segmentId}/actions`, {
+    method: 'POST',
+    body: JSON.stringify({
+      action,
+      reviewer: options.reviewer ?? '',
+      comment: options.comment ?? '',
+      relocation: options.relocation,
+      segment_version: options.segmentVersion,
+    }),
+  })
+  return await response.json()
+}
+
 export async function getModelStatus(): Promise<{
   labels: string[]; builtin_samples: number; vote_pool: Record<string, unknown>[]
 }> {
